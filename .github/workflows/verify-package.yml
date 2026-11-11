@@ -1,0 +1,180 @@
+name: Verify immutable macOS package
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  verify:
+    # Standard public-repository runner only; never consume private paid minutes.
+    if: github.event.repository.private == false
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Verify exact published build without rebuilding
+        env:
+          GH_ACTIONS_READ_TOKEN: ${{ github.token }}
+          ARTIFACT_REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, json, os, pathlib, plistlib, stat, subprocess, time
+          import urllib.error, urllib.parse, urllib.request, zipfile
+
+          artifact_id = 13868391071
+          outer_sha = '0e444e0f00545551ee60d6ddf62867d032fd3c5c32e86615546403a9de201bfc'
+          inner_sha = '53028537b0d5d497aa9a6e58f3026ca5ee33ee3849153a30af3fbcd4348edbac'
+          package_name = 'Niuniu-AI-Connect-0.1.0-macOS-universal.zip'
+          expected_files = {package_name, 'SHA256SUMS-macOS-universal.txt', 'MACOS-VERIFICATION-universal.json'}
+          base = pathlib.Path(os.environ['RUNNER_TEMP']).resolve() / 'niuniu-package-verification'
+          base.mkdir(exist_ok=False)
+          report = {'schema': 1, 'source_run_id': 43046390157, 'artifact_id': artifact_id,
+                    'outer_sha256': outer_sha, 'package_sha256': inner_sha,
+                    'rebuilt': False, 'gui_interaction_tested': False,
+                    'client_import_tested': False, 'real_provider_calls': 0, 'passed': False}
+          process = None
+          def digest(path):
+              with path.open('rb') as stream:
+                  return hashlib.file_digest(stream, 'sha256').hexdigest()
+          def run(args):
+              result = subprocess.run(args, capture_output=True, text=True, timeout=30)
+              if result.returncode:
+                  raise RuntimeError(f'{args[0]} failed: {result.stderr}')
+              return result
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          try:
+              repository = os.environ['ARTIFACT_REPOSITORY']
+              assert len(repository.split('/')) == 2 and all(p and p not in ('.', '..') for p in repository.split('/'))
+              endpoint = f'https://api.github.com/repos/{repository}/actions/artifacts/{artifact_id}/zip'
+              request = urllib.request.Request(endpoint, headers={
+                  'Authorization': 'Bearer ' + os.environ['GH_ACTIONS_READ_TOKEN'],
+                  'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28',
+                  'User-Agent': 'Niuniu-AI-package-verification'})
+              try:
+                  response = urllib.request.build_opener(NoRedirect()).open(request, timeout=30)
+              except urllib.error.HTTPError as error:
+                  assert error.code in (301, 302, 303, 307, 308), error.code
+                  target = error.headers['Location']
+                  parsed = urllib.parse.urlsplit(target)
+                  assert parsed.scheme == 'https' and parsed.hostname and parsed.username is None
+                  assert parsed.hostname.endswith(('.blob.core.windows.net', '.actions.githubusercontent.com', '.githubusercontent.com'))
+                  # The scoped GitHub credential is never forwarded to artifact storage.
+                  response = urllib.request.urlopen(urllib.request.Request(target, headers={'User-Agent': 'Niuniu-AI-package-verification'}), timeout=30)
+              outer = base / 'native-build-artifact.zip'
+              with response, outer.open('xb') as destination:
+                  total = 0
+                  while chunk := response.read(1024 * 1024):
+                      total += len(chunk)
+                      assert total <= 64 * 1024 * 1024
+                      destination.write(chunk)
+              assert digest(outer) == outer_sha, 'Original CI artifact hash mismatch'
+              with zipfile.ZipFile(outer, metadata_encoding='utf-8') as archive:
+                  selected = {}
+                  for entry in archive.infolist():
+                      item = pathlib.PurePosixPath(entry.filename)
+                      if item.name not in expected_files:
+                          continue
+                      assert not item.is_absolute() and '..' not in item.parts and '\\' not in entry.filename
+                      assert not stat.S_ISLNK(entry.external_attr >> 16) and entry.file_size <= 32 * 1024 * 1024
+                      assert item.name not in selected
+                      selected[item.name] = entry
+                  assert set(selected) == expected_files, 'Expected exactly the three original release files'
+                  for name, entry in selected.items():
+                      # Read verifies each selected member CRC; do not extract any other artifact files.
+                      (base / name).write_bytes(archive.read(entry))
+              package = base / package_name
+              assert package.stat().st_size == 7762726 and digest(package) == inner_sha
+              assert (base / 'SHA256SUMS-macOS-universal.txt').read_text().strip() == inner_sha + '  ' + package_name
+              with zipfile.ZipFile(package, metadata_encoding='utf-8') as archive:
+                  assert sum(entry.file_size for entry in archive.infolist()) <= 128 * 1024 * 1024
+                  for entry in archive.infolist():
+                      item = pathlib.PurePosixPath(entry.filename)
+                      assert not item.is_absolute() and '..' not in item.parts and '\\' not in entry.filename
+                      assert not stat.S_ISLNK(entry.external_attr >> 16)
+              extracted = base / 'extracted'
+              extracted.mkdir()
+              run(['/usr/bin/ditto', '-x', '-k', str(package), str(extracted)])
+              app = extracted / 'Niuniu AI Connect/牛牛 AI 连接器.app'
+              binary = app / 'Contents/MacOS/niuniu-ai-connect'
+              assert binary.is_file() and not binary.is_symlink()
+              plist = plistlib.loads((app / 'Contents/Info.plist').read_bytes())
+              assert plist['CFBundleIdentifier'] == 'cn.niuniuai3.connect'
+              assert plist['CFBundleShortVersionString'] == '0.1.0'
+              assert plist['CFBundleExecutable'] == binary.name
+              mode = stat.S_IMODE(binary.stat().st_mode)
+              assert mode & 0o111, 'Native ditto extraction did not preserve executable mode'
+              signature = run(['/usr/bin/codesign', '--verify', '--deep', '--strict', str(app)])
+              display = run(['/usr/bin/codesign', '--display', '--verbose=4', str(app)])
+              assert 'Signature=adhoc' in display.stderr
+              architectures = run(['/usr/bin/lipo', '-archs', str(binary)]).stdout.strip().split()
+              assert sorted(architectures) == ['arm64', 'x86_64']
+              report.update({'native_extraction': 'ditto -x -k', 'binary_sha256': digest(binary),
+                             'executable_mode': oct(mode), 'codesign_strict_verified': True,
+                             'signature': 'ad-hoc', 'notarized': False, 'architectures': architectures,
+                             'host_architecture': os.uname().machine, 'host_release': os.uname().release})
+              isolated = base / 'isolated-home'
+              isolated.mkdir()
+              child_env = os.environ.copy()
+              for key in ('GH_ACTIONS_READ_TOKEN', 'GITHUB_TOKEN', 'OPENAI_API_KEY', 'ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN'):
+                  child_env.pop(key, None)
+              # This is a fresh disposable runner user. Preserve its standard
+              # environment variables and verify its client files stay unchanged.
+              config_root = pathlib.Path.home()
+              watched = [config_root / '.codex', config_root / '.claude',
+                         config_root / 'Library/Application Support/Claude',
+                         config_root / 'Library/Application Support/Claude-3p',
+                         config_root / 'Library/Application Support/Code/User/settings.json']
+              def snapshot():
+                  files = []
+                  for target in watched:
+                      if target.is_file():
+                          files.append(target)
+                      elif target.is_dir():
+                          files.extend(p for p in target.rglob('*') if p.is_file())
+                  return {str(p.relative_to(config_root)): digest(p) for p in files}
+              before = snapshot()
+              with (base / 'app-stdout.log').open('wb') as out, (base / 'app-stderr.log').open('wb') as err:
+                  try:
+                      process = subprocess.Popen([str(binary)], cwd=isolated, env=child_env, stdout=out, stderr=err)
+                      report['owned_pid'] = process.pid
+                      time.sleep(5)
+                      report['alive_after_five_seconds'] = process.poll() is None
+                      assert report['alive_after_five_seconds'], f'App exited during startup with code {process.returncode}'
+                  finally:
+                      if process is not None and process.poll() is None:
+                          process.terminate()
+                          try:
+                              process.wait(timeout=5)
+                          except subprocess.TimeoutExpired:
+                              process.kill()
+                              process.wait(timeout=5)
+              assert snapshot() == before, 'Startup changed disposable runner client configuration'
+              report.update({'client_configuration_unchanged': True, 'own_process_stopped': process.poll() is not None,
+                             'process_startup_verified': True, 'passed': True})
+          except BaseException as error:
+              report['error'] = str(error)
+              raise
+          finally:
+              (base / 'evidence.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+              print(json.dumps(report, ensure_ascii=False))
+          PY
+      - name: Upload native package verification evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: niuniu-macos-package-verification
+          path: |
+            ${{ runner.temp }}/niuniu-package-verification/evidence.json
+            ${{ runner.temp }}/niuniu-package-verification/app-stdout.log
+            ${{ runner.temp }}/niuniu-package-verification/app-stderr.log
+          if-no-files-found: error
+          retention-days: 14
