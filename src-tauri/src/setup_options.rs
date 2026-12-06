@@ -40,17 +40,12 @@ pub fn reasoning_levels(input: &ValidatedInput) -> Result<Vec<String>, String> {
     let Some(catalog) = input.catalog.as_deref() else {
         return Ok(Vec::new());
     };
-    let catalog: serde_json::Value =
-        serde_json::from_str(catalog).map_err(|_| "模型目录不是有效 JSON，配置尚未写入。")?;
-    let row = catalog["models"].as_array().and_then(|rows| {
-        rows.iter()
-            .find(|row| row["slug"].as_str() == Some(input.model.as_str()))
-    });
-    Ok(row
-        .and_then(|row| row["supported_reasoning_levels"].as_array())
-        .into_iter()
-        .flatten()
-        .filter_map(|level| level["effort"].as_str().map(str::to_owned))
+    let catalog: serde_json::Value = serde_json::from_str(catalog)
+        .map_err(|_| "模型目录不是有效 JSON，配置尚未写入。")?;
+    let row = catalog["models"].as_array().and_then(|rows|
+        rows.iter().find(|row| row["slug"].as_str() == Some(input.model.as_str())));
+    Ok(row.and_then(|row| row["supported_reasoning_levels"].as_array())
+        .into_iter().flatten().filter_map(|level| level["effort"].as_str().map(str::to_owned))
         .collect())
 }
 

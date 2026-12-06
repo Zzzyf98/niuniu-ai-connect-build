@@ -1,11 +1,11 @@
 //! Platform checks use only temporary user directories, including Unicode and spaces.
+use std::fs;
 use niuniu_ai_connect_lib::{
     adapter,
     models::{Client, ValidatedInput},
     restore,
     storage::{self, FileKind, Paths},
 };
-use std::fs;
 
 #[test]
 fn unicode_home_catalog_and_original_crlf_auth_round_trip() {

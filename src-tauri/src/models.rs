@@ -260,17 +260,9 @@ pub async fn discover(input: DiscoveryInput) -> Result<DiscoveredModels, String>
             }
             if let Ok(error) = serde_json::from_slice::<Value>(&body) {
                 match error["code"].as_str() {
-                    Some("INSUFFICIENT_BALANCE") => {
-                        return Err("官网账号余额不足，请充值后重新获取模型。".into())
-                    }
-                    Some("SUBSCRIPTION_NOT_FOUND") => {
-                        return Err(
-                            "这个渠道需要有效订阅，请在官网检查订阅状态或选择其他渠道。".into()
-                        )
-                    }
-                    Some("USAGE_LIMIT_EXCEEDED") => {
-                        return Err("当前订阅额度已用完，请在官网查看额度或选择其他渠道。".into())
-                    }
+                    Some("INSUFFICIENT_BALANCE") => return Err("官网账号余额不足，请充值后重新获取模型。".into()),
+                    Some("SUBSCRIPTION_NOT_FOUND") => return Err("这个渠道需要有效订阅，请在官网检查订阅状态或选择其他渠道。".into()),
+                    Some("USAGE_LIMIT_EXCEEDED") => return Err("当前订阅额度已用完，请在官网查看额度或选择其他渠道。".into()),
                     _ => {}
                 }
             }

@@ -1,10 +1,10 @@
+use serde_json::{json, Value};
+use std::fs;
 use niuniu_ai_connect_lib::{
     adapter,
     models::{self, Client, ValidatedInput},
     storage::{self, FileKind, Paths},
 };
-use serde_json::{json, Value};
-use std::fs;
 
 fn catalog(id: &str, metadata: Value) -> Result<Value, String> {
     let mut row = metadata;

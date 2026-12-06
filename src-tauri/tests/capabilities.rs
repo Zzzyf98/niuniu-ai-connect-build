@@ -1,3 +1,4 @@
+use serde_json::{json, Value};
 use niuniu_ai_connect_lib::{
     adapter,
     capabilities::{self, State, ToolSearchMode},
@@ -5,7 +6,6 @@ use niuniu_ai_connect_lib::{
     restore,
     storage::{self, FileKind, Paths},
 };
-use serde_json::{json, Value};
 fn input(client: Client, status: &str) -> ValidatedInput {
     ValidatedInput { client, api_key:"sk-fixture-only".into(), root:"https://gateway.example.test".into(),model:"claude-sonnet-4-6".into(),selected_models:vec!["claude-sonnet-4-6".into()],catalog:None,
         capabilities: capabilities::parse(&json!({"object":"supergpt.connect_capabilities","schema_version":1,"models":{"claude-sonnet-4-6":{"messages":{"status":"supported"},"claude_tool_search":{"status":status}}}})).unwrap(),tool_search:ToolSearchMode::Auto, options:Default::default() }

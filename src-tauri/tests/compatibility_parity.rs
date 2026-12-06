@@ -1,11 +1,11 @@
+use serde_json::{json, Value};
+use std::fs;
 use niuniu_ai_connect_lib::{
     adapter, capabilities, claude_config,
     models::{Client, ValidatedInput},
     setup_options::{ArtifactMode, WebSearchMode},
     storage::{self, FileKind, Paths},
 };
-use serde_json::{json, Value};
-use std::fs;
 
 fn input(client: Client) -> ValidatedInput {
     ValidatedInput {

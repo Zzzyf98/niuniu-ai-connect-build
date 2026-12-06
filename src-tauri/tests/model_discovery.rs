@@ -1,11 +1,11 @@
+use std::{
+    io::{Read, Write},
+    net::TcpListener,
+};
 use niuniu_ai_connect_lib::{
     adapter,
     models::{self, Client, DiscoveryInput},
     storage::{FileKind, Paths},
-};
-use std::{
-    io::{Read, Write},
-    net::TcpListener,
 };
 
 #[test]

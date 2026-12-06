@@ -157,16 +157,12 @@ pub fn apply(paths: &Paths, input: ValidatedInput) -> Result<ImportResult, Strin
                 for key in ["model_reasoning_effort", "plan_mode_reasoning_effort"] {
                     if key == "model_reasoning_effort" {
                         if let Some(effort) = &input.options.reasoning_effort {
-                            patch
-                                .set
-                                .push((KeyPath::new(&[key]), value(effort.as_str())));
+                            patch.set.push((KeyPath::new(&[key]), value(effort.as_str())));
                             continue;
                         }
                     }
                     if let Some(previous) = parsed.get(key) {
-                        let effort = previous
-                            .as_str()
-                            .map(str::to_owned)
+                        let effort = previous.as_str().map(str::to_owned)
                             .or_else(|| previous.as_integer().map(|n| n.to_string()));
                         if !effort.is_some_and(|level| preview.reasoning_levels.contains(&level)) {
                             patch.remove.push(KeyPath::new(&[key]));

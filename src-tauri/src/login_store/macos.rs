@@ -1,6 +1,6 @@
 use super::LoginStore;
 use core_foundation::base::TCFType;
-use security_framework::{os::macos::keychain::SecKeychain, Error};
+use security_framework::{base::Error, os::macos::keychain::SecKeychain};
 use security_framework_sys::{base::errSecItemNotFound, keychain_item::SecKeychainItemDelete};
 use std::path::Path;
 use zeroize::Zeroizing;
@@ -22,19 +22,19 @@ impl LoginStore {
             None => SecKeychain::default().map_err(keychain_error),
         }
     }
-    fn read_bytes(&self, _: &Path) -> Result<Option<Zeroizing<Vec<u8>>>, String> {
+    pub(super) fn read_bytes(&self, _: &Path) -> Result<Option<Zeroizing<Vec<u8>>>, String> {
         match self.keychain()?.find_generic_password(SERVICE, SLOT) {
             Ok((bytes, _)) => Ok(Some(Zeroizing::new(bytes.to_vec()))),
             Err(e) if e.code() == errSecItemNotFound => Ok(None),
             Err(e) => Err(keychain_error(e)),
         }
     }
-    fn write_bytes(&self, _: &Path, clear: &[u8]) -> Result<(), String> {
+    pub(super) fn write_bytes(&self, _: &Path, clear: &[u8]) -> Result<(), String> {
         self.keychain()?
             .set_generic_password(SERVICE, SLOT, clear)
             .map_err(keychain_error)
     }
-    fn remove_bytes(&self, _: &Path) -> Result<(), String> {
+    pub(super) fn remove_bytes(&self, _: &Path) -> Result<(), String> {
         let item = match self.keychain()?.find_generic_password(SERVICE, SLOT) {
             Ok((_, item)) => item,
             Err(e) if e.code() == errSecItemNotFound => return Ok(()),

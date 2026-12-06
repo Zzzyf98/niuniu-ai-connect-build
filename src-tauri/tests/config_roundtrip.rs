@@ -1,9 +1,9 @@
+use std::fs;
 use niuniu_ai_connect_lib::{
     adapter,
     models::{Client, ValidatedInput},
     storage::{self, FileKind, Paths},
 };
-use std::fs;
 
 fn input(client: Client) -> ValidatedInput {
     ValidatedInput {

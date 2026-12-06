@@ -55,10 +55,7 @@ fn codex_import_preserves_supergpt_provider_catalog_and_private_backup() {
     assert_eq!(fs::read(&old_catalog).unwrap(), b"original catalog");
     assert_eq!(fs::read(&old_backup).unwrap(), b"original private backup");
     storage::restore(&paths, Client::Codex).unwrap();
-    assert_eq!(
-        fs::read_to_string(paths.target(FileKind::CodexConfig)).unwrap(),
-        original
-    );
+    assert_eq!(fs::read_to_string(paths.target(FileKind::CodexConfig)).unwrap(), original);
     assert!(!paths.target(FileKind::CodexCatalog).exists());
     assert_eq!(fs::read(&old_catalog).unwrap(), b"original catalog");
     assert_eq!(fs::read(&old_backup).unwrap(), b"original private backup");
@@ -70,27 +67,21 @@ fn claude_desktop_uses_its_own_profile_and_restores_previous_selection() {
     assert_ne!(PROFILE_ID, ORIGINAL_PROFILE);
     let home = tempfile::tempdir().unwrap();
     let paths = Paths::for_home(home.path());
-    let old_profile = paths
-        .claude_threep
-        .join(format!("configLibrary/{ORIGINAL_PROFILE}.json"));
+    let old_profile = paths.claude_threep.join(format!("configLibrary/{ORIGINAL_PROFILE}.json"));
     let old_content = b"{\"inferenceGatewayApiKey\":\"old-fixture-only\"}";
     let meta = json!({"entries":[{"id":ORIGINAL_PROFILE,"name":"Existing connector"}],"appliedId":ORIGINAL_PROFILE}).to_string();
     storage::atomic_write(&old_profile, old_content).unwrap();
     storage::atomic_write(&paths.target(FileKind::ClaudeDesktopMeta), meta.as_bytes()).unwrap();
     adapter::apply(&paths, input(Client::ClaudeDesktop)).unwrap();
     let installed: serde_json::Value = serde_json::from_str(
-        &fs::read_to_string(paths.target(FileKind::ClaudeDesktopMeta)).unwrap(),
-    )
-    .unwrap();
+        &fs::read_to_string(paths.target(FileKind::ClaudeDesktopMeta)).unwrap()
+    ).unwrap();
     assert_eq!(installed["appliedId"], PROFILE_ID);
     assert_eq!(installed["entries"][0]["id"], ORIGINAL_PROFILE);
     assert_eq!(installed["entries"][1]["name"], "牛牛 AI 连接器");
     assert_eq!(fs::read(&old_profile).unwrap(), old_content);
     storage::restore(&paths, Client::ClaudeDesktop).unwrap();
-    assert_eq!(
-        fs::read_to_string(paths.target(FileKind::ClaudeDesktopMeta)).unwrap(),
-        meta
-    );
+    assert_eq!(fs::read_to_string(paths.target(FileKind::ClaudeDesktopMeta)).unwrap(), meta);
     assert_eq!(fs::read(&old_profile).unwrap(), old_content);
     assert!(!paths.target(FileKind::ClaudeDesktopProfile).exists());
 }

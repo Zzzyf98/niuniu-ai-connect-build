@@ -1,10 +1,10 @@
 //! Create isolated real-client fixtures through the same import engine as the UI.
+use serde_json::json;
 use niuniu_ai_connect_lib::{
     adapter, capabilities,
     models::{Client, ValidatedInput},
     storage::Paths,
 };
-use serde_json::json;
 fn main() {
     let args: Vec<_> = std::env::args().collect();
     assert!(args.len() == 5 || args.len() == 6);

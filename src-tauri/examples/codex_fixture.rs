@@ -1,7 +1,7 @@
 //! Test driver for the real production discovery/import/restore path. Fake credentials only.
-use niuniu_ai_connect_lib::{adapter, models, restore, storage::Paths};
 use serde::Deserialize;
 use std::{env, fs, path::PathBuf};
+use niuniu_ai_connect_lib::{adapter, models, restore, storage::Paths};
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
