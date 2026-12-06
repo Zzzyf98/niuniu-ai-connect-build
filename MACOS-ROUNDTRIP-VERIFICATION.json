@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "source_run_id": 43046390157,
+  "artifact_id": 13868391071,
+  "outer_sha256": "0e444e0f00545551ee60d6ddf62867d032fd3c5c32e86615546403a9de201bfc",
+  "package_sha256": "53028537b0d5d497aa9a6e58f3026ca5ee33ee3849153a30af3fbcd4348edbac",
+  "rebuilt": false,
+  "gui_interaction_tested": false,
+  "client_import_tested": false,
+  "real_provider_calls": 0,
+  "passed": true,
+  "native_extraction": "ditto -x -k",
+  "binary_sha256": "4afb982168ae221fd3487de6891f744f7b540b121ede12b786828fee8c8a36e2",
+  "executable_mode": "0o755",
+  "codesign_strict_verified": true,
+  "signature": "ad-hoc",
+  "notarized": false,
+  "architectures": [
+    "x86_64",
+    "arm64"
+  ],
+  "host_architecture": "arm64",
+  "host_release": "24.6.0",
+  "owned_pid": 984,
+  "alive_after_five_seconds": true,
+  "client_configuration_unchanged": true,
+  "own_process_stopped": true,
+  "process_startup_verified": true
+}
