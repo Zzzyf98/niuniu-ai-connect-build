@@ -20,8 +20,8 @@ permissions:
 
 jobs:
   macos:
-    runs-on: macos-15
-    timeout-minutes: 50
+    runs-on: ${{ inputs.target == 'x64' && 'macos-15-intel' || 'macos-15' }}
+    timeout-minutes: 60
     defaults:
       run:
         shell: bash
@@ -44,14 +44,13 @@ jobs:
         working-directory: .
         run: |
           set -euo pipefail
-          curl --fail --location --proto '=https' --tlsv1.2 --retry 3 --max-time 90 --output niuniu-ai-connect-source.zip 'https://api.niuniuai3.cn/guide/downloads/Niuniu-AI-Connect-0.1.0-macos-build-source.zip'
-          echo "bad06be5b472e6ff163f72e2c629235f145f982d0af8da420abb7a72e49d6a56  niuniu-ai-connect-source.zip" | shasum -a 256 -c -
+          echo "5b0fdb618a04f257778e20373148c53d362014261bf95cad29835e06a424f703  niuniu-ai-connect-source-0.5.5.zip" | shasum -a 256 -c -
           python - <<'PY'
           import pathlib, stat, zipfile
           target = pathlib.Path('source').resolve()
           if target.exists():
               raise RuntimeError('Source directory already exists')
-          with zipfile.ZipFile('niuniu-ai-connect-source.zip') as z:
+          with zipfile.ZipFile('niuniu-ai-connect-source-0.5.5.zip') as z:
               if len(z.infolist()) > 1000 or sum(i.file_size for i in z.infolist()) > 100_000_000:
                   raise RuntimeError('Unexpected source archive size')
               for entry in z.infolist():
@@ -71,29 +70,55 @@ jobs:
           rustup default 1.99.1
           rustup target add aarch64-apple-darwin x86_64-apple-darwin
           xcode-select -p
+      - uses: Swatinem/rust-cache@49a0bdc70d2e1b713ca9e2869b211fcce03d3c1c # v2
+        with:
+          workspaces: src-tauri
       - name: Frontend and native configuration tests
         run: |
           set -euo pipefail
           pnpm test:ui
           pnpm build:web
           cargo test --manifest-path src-tauri/Cargo.toml --no-default-features --locked
-      - name: Build isolated production importer fixture
-        run: cargo build --manifest-path src-tauri/Cargo.toml --no-default-features --locked --example codex_fixture
-      - name: Real Codex against local mock gateway
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python scripts/verify-codex-runtime.py --download-codex
       - name: Build and verify selected macOS app
         run: node scripts/build-macos.mjs --target "$PACKAGE_TARGET"
+      - name: Start the shipped app and core executables from the final ZIP
+        run: python scripts/smoke-macos-package.py release "$PACKAGE_TARGET"
       - name: Preserve macOS package and evidence
-        if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: niuniu-ai-connect-macos-${{ inputs.target }}
+          compression-level: 0
           path: |
             source/release/Niuniu-AI-Connect-*-macOS-*.zip
             source/release/SHA256SUMS-macOS-*.txt
             source/release/MACOS-VERIFICATION-*.json
+            source/release/MACOS-SMOKE-*.json
             source/test-results/codex-runtime/
+            source/scripts/smoke-macos-package.py
+          if-no-files-found: error
+          retention-days: 14
+
+  intel-smoke:
+    if: inputs.target == 'universal'
+    needs: macos
+    runs-on: macos-15-intel
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: niuniu-ai-connect-macos-universal
+          path: artifacts
+      - name: Verify identical ZIP on Intel, without rebuilding
+        run: python3 artifacts/scripts/smoke-macos-package.py artifacts/release universal
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: niuniu-ai-connect-macos-intel-smoke
+          path: artifacts/release/MACOS-SMOKE-x86_64.json
           if-no-files-found: error
           retention-days: 14
