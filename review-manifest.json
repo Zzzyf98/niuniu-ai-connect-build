@@ -1,7 +1,7 @@
 {
   "version": "0.6.0",
   "source_archive": "niuniu-ai-connect-source-0.6.0.zip",
-  "source_sha256": "af9f325dad66f3b0898e9e0082227a7b409f60ae70f7c726b4120d468089e65b",
+  "source_sha256": "baf570d42d39c5d1cbef1275bdce8826d3f4df3dbc596b5ef9d95d406982f6e8",
   "files": {
     ".cargo/config.toml": "8c872f78a59ce52551aeb389161ccb3ed0188607fbe93b0fd911a5460523a91f",
     ".github/workflows/niuniu-macos.yml": "b081cb67f68260e0ea47408ddc33ee21f0f22ab1b0fc934f40c90caefc83590a",
@@ -33,7 +33,7 @@
     "scripts/bundle-codex.mjs": "95194e5dc12ab699e1c58b9a5195c1915d01fcb557db08ebf1e46ecd6c571aa9",
     "scripts/bundle-windows-codex.mjs": "7c4b1b91bcec751a266c5e9525ee7a643d3bde9e681f83d7eadaa436e4d00fd0",
     "scripts/mock-gateway.py": "6631b8233b4c287779f987a5e102c70d1548ed067d0908d9a20eb65bb9a6c587",
-    "scripts/smoke-macos-package.py": "7dfe6b850072f7468dcbfda2f060cff8111682b622257bca1aa0d2530cc39425",
+    "scripts/smoke-macos-package.py": "ed60248ed876aa2d5a839e29be2abaf07ffed31fc79fa8b5daefa218d46fad9a",
     "scripts/verify-claude-runtime.py": "68a69ba0d930a4585edf22312456f1503461dec024570862b1c188777062afc2",
     "scripts/verify-codex-runtime.py": "cf714d59c2d924637d869d5a1cbe643920503f296eb3673d59f2aaa14fee6b1e",
     "src-tauri/Cargo.lock": "7ccf688fddfd25accba2ce4af02b930a7094fc4f960f548fb350399a6353c422",
@@ -120,7 +120,7 @@
     "src-tauri/src/setup_options.rs": "535e781ac7dc5fdf4d5feda3f261d8fc5ce68a0f41786ae94d018e10c5cd62ca",
     "src-tauri/src/storage.rs": "f601f0a6c360a2af8197f200759df3c08c26308f5717aa000618071e893ac535",
     "src-tauri/src/updates.rs": "b0f51316f211b444af0f310db37fa63f1317ce917f343ade6ea937db1033217b",
-    "src-tauri/src/updates/install.rs": "7ba492b6161d51dc3fe7f7230d87a08bb7d237f37b5c7181c18359c4bfadd85e",
+    "src-tauri/src/updates/install.rs": "1bf4d032d99244eb94f3f9faf1ec3ef3c7d4e2390a17e5e38fdf5e10a4243245",
     "src-tauri/src/vscode_config.rs": "a1c742b5f2e5d4f9bce8aef4cba7bc36cdbc87f781862429c971610779759753",
     "src-tauri/src/windows_terminal.rs": "4bca9cd33a4a3041f04ce1dd76f8b6db605e6ff231e4e985588b842fd0e7e91c",
     "src-tauri/tauri.conf.json": "6c715c29c8821ffd5b532e5a35b76bb123d3ab476194210ba735d126f2c52f8a",
@@ -155,12 +155,12 @@
     "tsconfig.json": "c1946899e050685467bf1f2012586443d65aec24be0da7e2b97767a25eb0ebe3",
     "vite.config.ts": "438951f028694d02178bf8a23cf8b84671101921223ed54182e9c625910369b0"
   },
-  "source_bytes": 745291,
+  "source_bytes": 746133,
   "upload_files": [
     "README.md",
     ".github/workflows/build-macos.yml",
     "niuniu-ai-connect-source-0.6.0.zip"
   ],
-  "workflow_sha256": "3a2b53ea49b246efed3eff82894705776800298f40c6d9f7c5a2879aeac0990f",
+  "workflow_sha256": "b73cd5c90fd20e8acbd6dc0202d258aaea61d0e2c08901668e7815a0423be5e6",
   "cloud_build_started": false
 }

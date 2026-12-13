@@ -6,7 +6,7 @@
 65c260eb1093341f44f9fbb2dc01fbb53cd72140。构建输入 `niuniu-ai-connect-source-0.6.0.zip` 随本仓库保存，
 由工作流按 SHA-256 校验；无客户数据、API Key、数据库或本机配置。
 
-源码 ZIP SHA-256：`af9f325dad66f3b0898e9e0082227a7b409f60ae70f7c726b4120d468089e65b`
+源码 ZIP SHA-256：`baf570d42d39c5d1cbef1275bdce8826d3f4df3dbc596b5ef9d95d406982f6e8`
 
 在 Actions 中手动运行 Niuniu AI macOS package，选择 universal。
 工作流校验源码 SHA-256，在标准 macos-15 构建机测试并打包。

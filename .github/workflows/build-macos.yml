@@ -44,7 +44,7 @@ jobs:
         working-directory: .
         run: |
           set -euo pipefail
-          echo "af9f325dad66f3b0898e9e0082227a7b409f60ae70f7c726b4120d468089e65b  niuniu-ai-connect-source-0.6.0.zip" | shasum -a 256 -c -
+          echo "baf570d42d39c5d1cbef1275bdce8826d3f4df3dbc596b5ef9d95d406982f6e8  niuniu-ai-connect-source-0.6.0.zip" | shasum -a 256 -c -
           python - <<'PY'
           import pathlib, stat, zipfile
           target = pathlib.Path('source').resolve()
