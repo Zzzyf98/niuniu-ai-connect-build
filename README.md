@@ -3,10 +3,10 @@
 本仓库只用于构建牛牛 AI 连接器。应用默认站点：https://api.niuniuai3.cn
 
 源码来自已审阅的 MIT 定制版，基于 SuperGPT Connect
-65c260eb1093341f44f9fbb2dc01fbb53cd72140。构建输入 `niuniu-ai-connect-source-0.5.5.zip` 随本仓库保存，
+65c260eb1093341f44f9fbb2dc01fbb53cd72140。构建输入 `niuniu-ai-connect-source-0.6.0.zip` 随本仓库保存，
 由工作流按 SHA-256 校验；无客户数据、API Key、数据库或本机配置。
 
-源码 ZIP SHA-256：`5b0fdb618a04f257778e20373148c53d362014261bf95cad29835e06a424f703`
+源码 ZIP SHA-256：`af9f325dad66f3b0898e9e0082227a7b409f60ae70f7c726b4120d468089e65b`
 
 在 Actions 中手动运行 Niuniu AI macOS package，选择 universal。
 工作流校验源码 SHA-256，在标准 macos-15 构建机测试并打包。
