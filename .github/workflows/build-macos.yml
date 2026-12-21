@@ -44,13 +44,13 @@ jobs:
         working-directory: .
         run: |
           set -euo pipefail
-          echo "baf570d42d39c5d1cbef1275bdce8826d3f4df3dbc596b5ef9d95d406982f6e8  niuniu-ai-connect-source-0.6.0.zip" | shasum -a 256 -c -
+          echo "ed8a13eec1b3530df98fdf1c58cc924a3505da78c50c74540c63734cacd07573  niuniu-ai-connect-source-0.8.0.zip" | shasum -a 256 -c -
           python - <<'PY'
           import pathlib, stat, zipfile
           target = pathlib.Path('source').resolve()
           if target.exists():
               raise RuntimeError('Source directory already exists')
-          with zipfile.ZipFile('niuniu-ai-connect-source-0.6.0.zip') as z:
+          with zipfile.ZipFile('niuniu-ai-connect-source-0.8.0.zip') as z:
               if len(z.infolist()) > 1000 or sum(i.file_size for i in z.infolist()) > 100_000_000:
                   raise RuntimeError('Unexpected source archive size')
               for entry in z.infolist():
