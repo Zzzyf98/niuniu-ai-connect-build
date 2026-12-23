@@ -105,7 +105,7 @@
     "tsconfig.json": "c1946899e050685467bf1f2012586443d65aec24be0da7e2b97767a25eb0ebe3",
     "vite.config.ts": "438951f028694d02178bf8a23cf8b84671101921223ed54182e9c625910369b0"
   },
-  "workflow_sha256": "39e2c128ca91745734e1d8a7aa26d951ce21628b85a2c25ead42cd834dd227e4",
+  "workflow_sha256": "3cf74b0f30f5ae49eebe28ad7fc2cfc7f228643e258854b54973e61006358c59",
   "upload_files": [
     "README.md",
     ".github/workflows/build-macos.yml",

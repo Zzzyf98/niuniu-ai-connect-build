@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   macos:
-    runs-on: ${{ inputs.target == 'x64' && 'macos-15-intel' || 'macos-15' }}
+    runs-on: ${{ inputs.target == 'x64' && 'macos-15-intel' || 'macos-26' }}
     timeout-minutes: 60
     defaults:
       run:
