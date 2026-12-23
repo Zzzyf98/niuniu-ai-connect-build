@@ -44,13 +44,13 @@ jobs:
         working-directory: .
         run: |
           set -euo pipefail
-          echo "aca4929270cdb41aa75e950bcc474f69269127c80ab2031d66ce4e78da0013ea  niuniu-ai-connect-source-0.8.2.zip" | shasum -a 256 -c -
+          echo "a2418fb1d1bdd536c12010b0df56f465ff6cd37959472c91255555aff3f3e647  niuniu-ai-connect-source-0.8.3.zip" | shasum -a 256 -c -
           python - <<'PY'
           import pathlib, stat, zipfile
           target = pathlib.Path('source').resolve()
           if target.exists():
               raise RuntimeError('Source directory already exists')
-          with zipfile.ZipFile('niuniu-ai-connect-source-0.8.2.zip') as z:
+          with zipfile.ZipFile('niuniu-ai-connect-source-0.8.3.zip') as z:
               if len(z.infolist()) > 1000 or sum(i.file_size for i in z.infolist()) > 100_000_000:
                   raise RuntimeError('Unexpected source archive size')
               for entry in z.infolist():
@@ -148,13 +148,13 @@ jobs:
         working-directory: .
         run: |
           set -euo pipefail
-          echo "aca4929270cdb41aa75e950bcc474f69269127c80ab2031d66ce4e78da0013ea  niuniu-ai-connect-source-0.8.2.zip" | shasum -a 256 -c -
+          echo "a2418fb1d1bdd536c12010b0df56f465ff6cd37959472c91255555aff3f3e647  niuniu-ai-connect-source-0.8.3.zip" | shasum -a 256 -c -
           python - <<'PY'
           import pathlib, stat, zipfile
           target = pathlib.Path('source').resolve()
           if target.exists():
               raise RuntimeError('Source directory already exists')
-          with zipfile.ZipFile('niuniu-ai-connect-source-0.8.2.zip') as z:
+          with zipfile.ZipFile('niuniu-ai-connect-source-0.8.3.zip') as z:
               if len(z.infolist()) > 1000 or sum(i.file_size for i in z.infolist()) > 100_000_000:
                   raise RuntimeError('Unexpected source archive size')
               for entry in z.infolist():
