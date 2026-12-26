@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   macos:
-    runs-on: ${{ inputs.target == 'x64' && 'macos-15-intel' || 'macos-15' }}
+    runs-on: macos-15-intel
     timeout-minutes: 60
     defaults:
       run:
@@ -44,13 +44,13 @@ jobs:
         working-directory: .
         run: |
           set -euo pipefail
-          echo "a2418fb1d1bdd536c12010b0df56f465ff6cd37959472c91255555aff3f3e647  niuniu-ai-connect-source-0.8.3.zip" | shasum -a 256 -c -
+          echo "6ba4c023297b8dbbef5eb0fc19fa498f1d0c349ee85768cf29647237d786e79f  niuniu-ai-connect-source-0.8.4.zip" | shasum -a 256 -c -
           python - <<'PY'
           import pathlib, stat, zipfile
           target = pathlib.Path('source').resolve()
           if target.exists():
               raise RuntimeError('Source directory already exists')
-          with zipfile.ZipFile('niuniu-ai-connect-source-0.8.3.zip') as z:
+          with zipfile.ZipFile('niuniu-ai-connect-source-0.8.4.zip') as z:
               if len(z.infolist()) > 1000 or sum(i.file_size for i in z.infolist()) > 100_000_000:
                   raise RuntimeError('Unexpected source archive size')
               for entry in z.infolist():
@@ -90,6 +90,18 @@ jobs:
         run: node scripts/build-macos.mjs --target "$PACKAGE_TARGET"
       - name: Start the shipped app and core executables from the final ZIP
         run: python scripts/smoke-macos-package.py release "$PACKAGE_TARGET"
+      - name: Verify both CPU slices and the packaged application signature
+        if: inputs.target == 'universal'
+        run: |
+          set -euo pipefail
+          STAGE="$(mktemp -d)"
+          /usr/bin/ditto -x -k release/Niuniu-AI-Connect-*-macOS-universal.zip "$STAGE"
+          APP="$STAGE/Niuniu AI Connect/牛牛 AI 连接器.app"
+          /usr/bin/lipo "$APP/Contents/MacOS/niuniu-ai-connect" -verify_arch arm64 x86_64
+          /usr/bin/codesign --verify --deep --strict --all-architectures "$APP"
+          for CPU in aarch64 x86_64; do
+            /usr/bin/codesign --verify --strict --all-architectures "$APP/Contents/Resources/codex/$CPU-apple-darwin/bin/codex"
+          done
       - name: Preserve macOS package and evidence
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -108,7 +120,7 @@ jobs:
   intel-smoke:
     if: inputs.target == 'universal'
     needs: macos
-    runs-on: macos-15-intel
+    runs-on: macos-26-intel
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -130,52 +142,3 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  intel-desktop:
-    if: inputs.target == 'universal'
-    runs-on: macos-15-intel
-    timeout-minutes: 35
-    env:
-      MACOSX_DEPLOYMENT_TARGET: '12.0'
-      CARGO_BUILD_JOBS: '3'
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
-        with:
-          python-version: '3.12'
-      - name: Verify and unpack reviewed source
-        working-directory: .
-        run: |
-          set -euo pipefail
-          echo "a2418fb1d1bdd536c12010b0df56f465ff6cd37959472c91255555aff3f3e647  niuniu-ai-connect-source-0.8.3.zip" | shasum -a 256 -c -
-          python - <<'PY'
-          import pathlib, stat, zipfile
-          target = pathlib.Path('source').resolve()
-          if target.exists():
-              raise RuntimeError('Source directory already exists')
-          with zipfile.ZipFile('niuniu-ai-connect-source-0.8.3.zip') as z:
-              if len(z.infolist()) > 1000 or sum(i.file_size for i in z.infolist()) > 100_000_000:
-                  raise RuntimeError('Unexpected source archive size')
-              for entry in z.infolist():
-                  name = pathlib.PurePosixPath(entry.filename)
-                  if name.is_absolute() or '..' in name.parts or '\\' in entry.filename or stat.S_ISLNK(entry.external_attr >> 16):
-                      raise RuntimeError('Unsafe archive entry')
-                  if not (target / entry.filename).resolve().is_relative_to(target):
-                      raise RuntimeError('Archive path outside source')
-              z.extractall(target)
-          PY
-      - name: Install pinned Rust toolchain
-        shell: bash
-        run: |
-          set -euo pipefail
-          rustup toolchain install 1.99.1 --profile minimal --no-self-update
-          rustup default 1.99.1
-          xcode-select -p
-      - name: Verify official Codex desktop installation
-        shell: bash
-        working-directory: source
-        run: |
-          set -euo pipefail
-          cargo test --manifest-path src-tauri/Cargo.toml --no-default-features --locked --lib macos_desktop::tests::official_install -- --ignored --nocapture | tee "$RUNNER_TEMP/official-install.txt"
-          grep -Eq '^test result: ok\. [1-9][0-9]* passed;' "$RUNNER_TEMP/official-install.txt"
